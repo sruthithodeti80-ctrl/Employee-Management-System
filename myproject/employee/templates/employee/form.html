@@ -1,65 +1,99 @@
 {% extends 'employee/base.html' %}
 
-{% block title %}{{ action }} Employee - Module 3 Demo{% endblock %}
+{% block title %}{{ action }} Employee — EMS Portal{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-primary text-white py-3">
-                <h4 class="mb-0 fw-bold">📝 {{ action }} Employee (Slide 10 Form & CSRF Demo)</h4>
+    <div class="col-md-8 col-lg-7">
+        <div class="glass-container shadow-lg">
+            <!-- Form Header -->
+            <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-10 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle p-3 mb-3 text-info">
+                    <i class="bi bi-file-earmark-person-fill fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">{% if action == 'Create' %}Add New{% else %}Modify{% endif %} Employee Record</h3>
+                <p class="text-secondary small">Populate organizational attributes of the workforce workspace entity</p>
             </div>
             
-            <div class="card-body p-4">
-                {% if error %}
-                    <div class="alert alert-danger">{{ error }}</div>
-                {% endif %}
+            {% if error %}
+                <div class="alert alert-custom alert-danger-custom d-flex align-items-center gap-3">
+                    <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+                    <div>{{ error }}</div>
+                </div>
+            {% endif %}
 
-                <!-- Slide 10: Form Handling and Validation -->
-                <form method="POST">
-                    <!-- Slide 10 & 20: MANDATORY CSRF Security Token -->
-                    {% csrf_token %}
-                    <div class="alert alert-warning py-2 small mb-4">
-                        <strong>🛡️ Security Note:</strong> This form contains the mandatory <code>&#123;% csrf_token %&#125;</code> tag to protect against Cross-Site Request Forgery!
+            <form method="POST">
+                <!-- CSRF Security Token -->
+                {% csrf_token %}
+                <div class="alert alert-custom alert-info-custom py-2 px-3 small mb-4 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-fill-check text-info fs-5"></i>
+                    <div>
+                        <strong>Security Enforcement:</strong> CSRF token verification check is active for this session.
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="name" class="form-label fw-bold">Full Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="name" name="name" value="{{ employee.name|default:'' }}" required placeholder="e.g. John Doe">
-                        <div class="form-text">Required field. Length validation is applied.</div>
+                </div>
+                
+                <!-- Full Name Field -->
+                <div class="mb-3">
+                    <label for="name" class="form-label text-light opacity-75 small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                        <input type="text" class="form-control form-control-custom" id="name" name="name" value="{{ employee.name|default:'' }}" required placeholder="e.g., John Doe">
                     </div>
-                    
-                    <div class="mb-3">
-                        <label for="email" class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" id="email" name="email" value="{{ employee.email|default:'' }}" required placeholder="e.g. john.doe@company.com">
-                        <div class="form-text">Email format validation is enforced.</div>
+                    <div class="form-text text-secondary opacity-50 small mt-1">First and last name are required.</div>
+                </div>
+                
+                <!-- Email Field -->
+                <div class="mb-3">
+                    <label for="email" class="form-label text-light opacity-75 small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-envelope-fill"></i>
+                        </span>
+                        <input type="email" class="form-control form-control-custom" id="email" name="email" value="{{ employee.email|default:'' }}" required placeholder="e.g., john.doe@company.com">
                     </div>
+                    <div class="form-text text-secondary opacity-50 small mt-1">Must be a valid and unique email address.</div>
+                </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="department" class="form-label fw-bold">Department</label>
-                            <select class="form-select" id="department" name="department">
-                                <option value="IT" {% if employee.department == 'IT' %}selected{% endif %}>IT & Engineering</option>
-                                <option value="HR" {% if employee.department == 'HR' %}selected{% endif %}>Human Resources</option>
-                                <option value="Finance" {% if employee.department == 'Finance' %}selected{% endif %}>Finance & Accounting</option>
-                                <option value="Marketing" {% if employee.department == 'Marketing' %}selected{% endif %}>Marketing & Sales</option>
-                                <option value="General" {% if employee.department == 'General' or not employee %}selected{% endif %}>General</option>
+                <!-- Department & Salary Grid -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="department" class="form-label text-light opacity-75 small fw-semibold">Department Division</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                                <i class="bi bi-building"></i>
+                            </span>
+                            <select class="form-select form-control-custom text-light bg-dark" id="department" name="department">
+                                <option class="bg-dark text-light" value="IT" {% if employee.department == 'IT' %}selected{% endif %}>IT & Engineering</option>
+                                <option class="bg-dark text-light" value="HR" {% if employee.department == 'HR' %}selected{% endif %}>Human Resources</option>
+                                <option class="bg-dark text-light" value="Finance" {% if employee.department == 'Finance' %}selected{% endif %}>Finance & Accounting</option>
+                                <option class="bg-dark text-light" value="Marketing" {% if employee.department == 'Marketing' %}selected{% endif %}>Marketing & Sales</option>
+                                <option class="bg-dark text-light" value="General" {% if employee.department == 'General' or not employee %}selected{% endif %}>General</option>
                             </select>
                         </div>
-                        
-                        <div class="col-md-6 mb-3">
-                            <label for="salary" class="form-label fw-bold">Annual Salary ($)</label>
-                            <input type="number" step="0.01" class="form-control" id="salary" name="salary" value="{{ employee.salary|default:'60000.00' }}">
-                        </div>
                     </div>
                     
-                    <hr class="my-4">
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'employee:list' %}" class="btn btn-outline-secondary">← Back to List</a>
-                        <button type="submit" class="btn btn-success px-4 fw-bold">💾 {{ action }} Employee Record (POST)</button>
+                    <div class="col-md-6">
+                        <label for="salary" class="form-label text-light opacity-75 small fw-semibold">Base Annual Salary ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                                <i class="bi bi-cash-coin"></i>
+                            </span>
+                            <input type="number" step="0.01" class="form-control form-control-custom" id="salary" name="salary" value="{{ employee.salary|default:'60000.00' }}">
+                        </div>
                     </div>
-                </form>
-            </div>
+                </div>
+                
+                <div class="mt-5 pt-3 border-top border-secondary border-opacity-10 d-flex flex-wrap justify-content-between gap-3">
+                    <a href="{% url 'employee:list' %}" class="btn btn-outline-custom d-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i> Cancel and Go Back
+                    </a>
+                    <button type="submit" class="btn btn-gradient px-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-floppy-fill"></i> Save Employee Record
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

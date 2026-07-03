@@ -21,4 +21,8 @@ urlpatterns = [
     
     # Slide 19: Session Demo
     path('session/', views.session_demo, name='session_demo'),
+    
+    # Custom Login & Logout Routes
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
 ]

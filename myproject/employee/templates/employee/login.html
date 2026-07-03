@@ -1,0 +1,53 @@
+{% extends 'employee/base.html' %}
+
+{% block title %}Sign In — EMS Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-container text-center shadow-lg">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle p-3 mb-3 text-info">
+                    <i class="bi bi-shield-lock-fill fs-1"></i>
+                </div>
+                <h3 class="fw-bold text-white mb-1">Security Sign In</h3>
+                <p class="text-muted small">Access the Employee Management Portal</p>
+            </div>
+            
+            <form method="POST" action="{% url 'employee:login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="text-start">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_username" class="form-label text-light opacity-75 small">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                        <input type="text" name="username" id="id_username" class="form-control form-control-custom" placeholder="Enter username" required autofocus>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_password" class="form-label text-light opacity-75 small">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+                        <input type="password" name="password" id="id_password" class="form-control form-control-custom" placeholder="Enter password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-gradient w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In to Portal
+                </button>
+            </form>
+            
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-10">
+                <p class="text-secondary small mb-0">
+                    <i class="bi bi-info-circle me-1"></i> Use credentials: <code class="text-info">admin</code> / <code class="text-info">admin123</code>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

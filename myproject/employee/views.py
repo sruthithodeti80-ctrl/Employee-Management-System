@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.views import View
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.decorators import login_required
 from .models import Employee
 
 # ==========================================
@@ -36,6 +39,7 @@ class HomeView(View):
 # ==========================================
 # SLIDE 11, 14 & 23: CRUD Read & Search (GET vs POST)
 # ==========================================
+@login_required(login_url='employee:login')
 def employee_list(request):
     """Slide 14 & 23 Demo: ORM Read & Search"""
     search_query = request.GET.get('search', '')
@@ -54,6 +58,7 @@ def employee_list(request):
 # ==========================================
 # SLIDE 10, 11 & 14: CRUD Create & Form Handling
 # ==========================================
+@login_required(login_url='employee:login')
 def employee_create(request):
     """Slide 10, 11 & 14 Demo: POST handling, CSRF token & ORM Create"""
     if request.method == 'POST':
@@ -86,6 +91,7 @@ def employee_create(request):
 # ==========================================
 # SLIDE 14 & 23: CRUD Update
 # ==========================================
+@login_required(login_url='employee:login')
 def employee_update(request, pk):
     """Slide 14 & 23 Demo: ORM Update (emp.name = ... ; emp.save())"""
     emp = get_object_or_404(Employee, pk=pk)
@@ -106,6 +112,7 @@ def employee_update(request, pk):
 # ==========================================
 # SLIDE 14 & 23: CRUD Delete
 # ==========================================
+@login_required(login_url='employee:login')
 def employee_delete(request, pk):
     """Slide 14 & 23 Demo: ORM Delete (emp.delete())"""
     emp = get_object_or_404(Employee, pk=pk)
@@ -132,3 +139,40 @@ def session_demo(request):
     
     current_session_val = request.session.get('visitor_name', 'None set')
     return render(request, 'employee/session_demo.html', {'current_session_val': current_session_val})
+
+# ==========================================
+# CUSTOM LOGIN & LOGOUT SYSTEM
+# ==========================================
+def login_view(request):
+    """Custom view for user authentication"""
+    if request.user.is_authenticated:
+        return redirect('employee:home')
+        
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(username=username, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, f"Welcome back, {username}!")
+                next_url = request.GET.get('next', 'employee:home')
+                # Secure next_url path
+                if not next_url.startswith('/') and ':' not in next_url:
+                    next_url = 'employee:home'
+                return redirect(next_url)
+            else:
+                messages.error(request, "Invalid username or password.")
+        else:
+            messages.error(request, "Invalid username or password.")
+    else:
+        form = AuthenticationForm()
+    return render(request, 'employee/login.html', {'form': form})
+
+def logout_view(request):
+    """Custom view for user sign out"""
+    logout(request)
+    messages.success(request, "You have been logged out successfully.")
+    return redirect('employee:home')
+

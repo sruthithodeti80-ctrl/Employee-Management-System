@@ -1,69 +1,116 @@
 {% extends 'employee/base.html' %}
 
-{% block title %}Employee Directory - Module 3 Demo{% endblock %}
+{% block title %}Employee Directory — EMS Portal{% endblock %}
 
 {% block content %}
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h4 class="mb-0 fw-bold text-dark">👥 Employee Management System (Slide 14 & 23 CRUD Demo)</h4>
-        <a href="{% url 'employee:create' %}" class="btn btn-primary">
-            + Add New Employee
+<div class="glass-container shadow-lg">
+    <!-- Directory Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-10 gap-3">
+        <div>
+            <h2 class="text-white fw-bold mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-people-fill text-info"></i> Employee Directory
+            </h2>
+            <p class="text-secondary mb-0 small">Query, search, update, and manage employee workspace entities</p>
+        </div>
+        <a href="{% url 'employee:create' %}" class="btn btn-gradient d-flex align-items-center gap-2">
+            <i class="bi bi-person-plus-fill"></i> Add New Employee
         </a>
     </div>
-    
-    <div class="card-body">
-        <!-- Slide 11 & 23: GET Request Search Form Demo -->
-        <form method="GET" action="{% url 'employee:list' %}" class="row g-2 mb-4">
+
+    <!-- GET Search Panel -->
+    <div class="glass-card mb-4 py-3 px-4">
+        <form method="GET" action="{% url 'employee:list' %}" class="row g-3 align-items-center">
             <div class="col-md-8">
-                <input type="text" name="search" class="form-control" placeholder="Search by name or department (e.g. 'John' or 'IT')..." value="{{ search_query }}">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control form-control-custom" placeholder="Search employees by name or department (e.g., 'John' or 'HR')..." value="{{ search_query }}">
+                </div>
             </div>
             <div class="col-md-4 d-flex gap-2">
-                <button type="submit" class="btn btn-outline-secondary w-100">🔍 Search (GET)</button>
+                <button type="submit" class="btn btn-outline-custom w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-funnel-fill text-info"></i> Apply Filter
+                </button>
                 {% if search_query %}
-                    <a href="{% url 'employee:list' %}" class="btn btn-outline-danger">Reset</a>
+                    <a href="{% url 'employee:list' %}" class="btn btn-danger-custom d-flex align-items-center justify-content-center px-3" title="Clear Filters">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
                 {% endif %}
             </div>
         </form>
+    </div>
 
-        <!-- Slide 14: Read Operations Table -->
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
+    <!-- Data Table -->
+    <div class="table-responsive">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email Address</th>
+                    <th>Department</th>
+                    <th>Base Salary</th>
+                    <th>Joined Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
                     <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Department</th>
-                        <th>Salary ($)</th>
-                        <th>Joined Date</th>
-                        <th class="text-end">Actions (Update/Delete)</th>
+                        <td class="text-secondary fw-semibold">#{{ emp.id }}</td>
+                        <td class="text-white fw-bold">
+                            <i class="bi bi-person-fill text-info me-1"></i> {{ emp.name }}
+                        </td>
+                        <td>
+                            <a href="mailto:{{ emp.email }}" class="text-secondary text-decoration-none hover-glow d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-envelope-at small"></i> {{ emp.email }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if emp.department == 'Engineering' or emp.department == 'IT' or emp.department == 'Tech' %}
+                                <span class="badge badge-custom badge-blue"><i class="bi bi-laptop me-1"></i>{{ emp.department }}</span>
+                            {% elif emp.department == 'HR' or emp.department == 'Human Resources' or emp.department == 'People' %}
+                                <span class="badge badge-custom badge-purple"><i class="bi bi-people-fill me-1"></i>{{ emp.department }}</span>
+                            {% elif emp.department == 'Finance' or emp.department == 'Accounts' %}
+                                <span class="badge badge-custom badge-green"><i class="bi bi-cash-stack me-1"></i>{{ emp.department }}</span>
+                            {% else %}
+                                <span class="badge badge-custom text-light"><i class="bi bi-building me-1"></i>{{ emp.department }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-white fw-medium">
+                            <span class="text-secondary small">$</span>{{ emp.salary }}
+                        </td>
+                        <td class="text-secondary small">
+                            <i class="bi bi-calendar-event me-1"></i> {{ emp.created_at|date:"M d, Y" }}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{% url 'employee:update' emp.id %}" class="btn btn-primary-custom d-flex align-items-center gap-1 py-1 px-3">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <a href="{% url 'employee:delete' emp.id %}" class="btn btn-danger-custom d-flex align-items-center gap-1 py-1 px-3">
+                                    <i class="bi bi-trash3-fill"></i> Delete
+                                </a>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for emp in employees %}
-                        <tr>
-                            <td class="fw-bold">#{{ emp.id }}</td>
-                            <td>{{ emp.name }}</td>
-                            <td><a href="mailto:{{ emp.email }}">{{ emp.email }}</a></td>
-                            <td><span class="badge bg-info text-dark">{{ emp.department }}</span></td>
-                            <td>${{ emp.salary }}</td>
-                            <td class="text-muted small">{{ emp.created_at|date:"M d, Y" }}</td>
-                            <td class="text-end">
-                                <a href="{% url 'employee:update' emp.id %}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
-                                <a href="{% url 'employee:delete' emp.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <h5>No employees found!</h5>
-                                <p>Click "+ Add New Employee" above to test ORM create operation.</p>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <div class="mb-3">
+                                <i class="bi bi-folder-x display-1 text-secondary opacity-25"></i>
+                            </div>
+                            <h5 class="text-light">No records matching query</h5>
+                            <p class="text-secondary small mb-3">There are no employee database entries matching your parameters.</p>
+                            <a href="{% url 'employee:create' %}" class="btn btn-sm btn-gradient py-2">
+                                <i class="bi bi-plus-lg me-1"></i> Seed First Employee
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

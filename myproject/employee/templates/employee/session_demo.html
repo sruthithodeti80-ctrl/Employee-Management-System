@@ -1,34 +1,50 @@
 {% extends 'employee/base.html' %}
 
-{% block title %}Session Management Demo - Module 3{% endblock %}
+{% block title %}Session State — EMS Portal{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-info text-dark py-3">
-                <h4 class="mb-0 fw-bold">💾 Session Management Demo (Slide 19)</h4>
-            </div>
-            <div class="card-body p-4">
-                <p class="lead">Django sessions allow you to store and retrieve arbitrary data on a per-site-visitor basis.</p>
-                <div class="alert alert-primary">
-                    <h5 class="alert-heading">Current Session Value:</h5>
-                    <p class="mb-0 fs-4 fw-bold text-dark">request.session['visitor_name'] = "{{ current_session_val }}"</p>
+    <div class="col-md-8 col-lg-7">
+        <div class="glass-container shadow-lg">
+            <!-- Header -->
+            <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-10 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle p-3 mb-3 text-info">
+                    <i class="bi bi-cookie fs-2"></i>
                 </div>
-                <p class="text-muted small">When you set a value below, Django stores it in the database/session cache and sends a secure cookie to your browser. Notice how this value will now appear on the Home page!</p>
-                
-                <hr class="my-4">
-                
-                <form method="POST" class="row g-3">
-                    {% csrf_token %}
-                    <div class="col-md-8">
-                        <input type="text" name="visitor_name" class="form-control form-control-lg" placeholder="Enter a name to store in session (e.g. GuruCharan)..." required>
-                    </div>
-                    <div class="col-md-4">
-                        <button type="submit" class="btn btn-info btn-lg w-100 fw-bold">Save in Session</button>
-                    </div>
-                </form>
+                <h3 class="fw-bold text-white mb-1">Session Management State</h3>
+                <p class="text-secondary small">Read, write, and persist browser cookied states using Django Session Cache</p>
             </div>
+            
+            <p class="text-secondary mb-4 text-center">
+                Django session backend assigns unique identifiers to each browser client visitor, allowing database-persisted session caches to survive across requests.
+            </p>
+
+            <div class="glass-card mb-4 bg-primary bg-opacity-10 border border-info border-opacity-10 text-center py-4">
+                <p class="text-secondary small uppercase fw-bold mb-1">Current Stored Parameter</p>
+                <h4 class="text-info fw-bold mb-2">request.session['visitor_name']</h4>
+                <div class="display-6 text-white fw-bold">"{{ current_session_val }}"</div>
+            </div>
+
+            <p class="text-secondary small text-center mb-4">
+                Updating the session state cookie will adjust your custom greeting welcome header on the dashboard home screen.
+            </p>
+
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                        <input type="text" name="visitor_name" class="form-control form-control-custom" placeholder="Enter session visitor name (e.g., GuruCharan)..." required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-gradient btn-gradient-purple w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-save-fill"></i> Commit State
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
